@@ -1,15 +1,21 @@
 """Original music synthesized with numpy, synced to the cuts of the script.
 
-Usage:  python -P music.py <script.json> <out.wav> [--style energetic|chiptune|soft] [--seed N]
+Usage:  python music.py <script.json> <out.wav> [--style energetic|chiptune|soft] [--seed N]
 
 Uses no third-party songs or samples, so the video can be published without
 licensing issues. Every cut between scenes gets a sweep and the outro gets a chord.
+The script is the same JSON the Remotion template renders (intro, scenes, outro durations in frames).
 """
 import argparse
 import json
+import os
+import sys
 import wave
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    sys.exit("NumPy is not installed. Run: pip install -r requirements.txt  (in the skill's scripts/ folder)")
 
 SR = 44100
 STYLES = {
@@ -116,8 +122,16 @@ if __name__ == "__main__":
     ap.add_argument("--style", choices=STYLES, default="energetic")
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
-    with open(a.script, encoding="utf-8") as fh:
-        mix, total = compose(json.load(fh), a.style, a.seed)
+    try:
+        with open(a.script, encoding="utf-8") as fh:
+            script = json.load(fh)
+        durations = [script["intro"]["duration"], script["outro"]["duration"], *[s["duration"] for s in script["scenes"]]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        sys.exit(f"{a.script} is not a valid script (needs intro.duration, scenes[].duration, outro.duration): {e}")
+    if not all(isinstance(d, (int, float)) and d > 0 for d in durations):
+        sys.exit("Every duration in the script must be a positive number of frames.")
+    mix, total = compose(script, a.style, a.seed)
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with wave.open(a.out, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)

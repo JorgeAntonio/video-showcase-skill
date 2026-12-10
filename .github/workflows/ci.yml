@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "chore/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # keep the skills CLI from sending install telemetry out of CI runs
+  DISABLE_TELEMETRY: "1"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  validate:
+    name: Validate skill and template
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install validation tools
+        run: pip install pyyaml skills-ref pip-audit
+      - name: Validate SKILL.md, references, scripts and secrets
+        run: python tests/validate_skill.py
+      - name: Validate against the reference library of the Agent Skills spec
+        run: agentskills validate skills/video-showcase
+      - name: Audit Python dependencies
+        run: pip-audit -r skills/video-showcase/scripts/requirements.txt
+      - name: Audit the Remotion template dependencies
+        working-directory: skills/video-showcase/assets/remotion-template
+        run: npm audit --audit-level=high
+      - name: The skills CLI discovers the skill
+        run: |
+          out="$(npx --yes skills@1.10.1 add . --list)"
+          echo "$out"
+          echo "$out" | grep -q "video-showcase"
+
+  smoke:
+    name: Smoke test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python packages
+        run: pip install -r skills/video-showcase/scripts/requirements.txt
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Install Remotion's system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+      - name: Smoke test (capture, music, type check, one rendered frame)
+        if: runner.os != 'Linux'
+        run: python tests/smoke_test.py --browser chromium
+      - name: Smoke test with a full render and review checks
+        if: runner.os == 'Linux'
+        run: python tests/smoke_test.py --browser chromium --full
