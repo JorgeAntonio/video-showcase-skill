@@ -1,40 +1,38 @@
 # video-showcase
 
-Agent skill that turns a website or repository into a dynamic **showcase video**: Remotion motion graphics at 1080p, on-screen text, original synthesized music, no voiceover. Colors and style come from the project itself.
+An agent skill that turns a website or repository into a dynamic **showcase video**: Remotion motion graphics at 1080p, on-screen text and original synthesized music, with no voiceover. Colors and style come from the project itself.
 
-Skill para agentes que convierte una web o un repositorio en un **video showcase dinámico**: motion graphics en Remotion (1080p), textos en pantalla, música original y sin voz. Los colores y el estilo salen del propio proyecto. Las instrucciones de la skill están en español.
-
-## Instalar
+## Install
 
 ```bash
 npx skills add JorgeAntonio/video-showcase-skill
 ```
 
-También funciona copiando `skills/video-showcase` a `~/.claude/skills/` (Claude Code) o a la carpeta de skills de tu agente.
+You can also copy `skills/video-showcase` into `~/.claude/skills/` (Claude Code) or your agent's skills folder.
 
-## Uso
+## Use
 
-Pídele a tu agente, por ejemplo:
+Ask your agent, for example:
 
-> Haz un video showcase de 30 segundos de https://mi-proyecto.vercel.app
+> Make a 30-second showcase video of https://my-project.vercel.app
 
-El agente prueba la web con Playwright, escribe un guion, arma las escenas con la plantilla de Remotion, genera la música, revisa los cuadros y entrega un `.mp4`. Al final informa qué probó, qué alteró para capturar y qué fallos encontró en el proyecto.
+The agent tests the site with Playwright, writes a script, builds the scenes with the Remotion template, generates the music, reviews the frames and delivers an `.mp4`. At the end it reports what it tested, what it altered to capture, and what defects it found in the project.
 
-## Qué incluye
+## What's inside
 
-| Ruta | Contenido |
+| Path | Contents |
 |---|---|
-| `skills/video-showcase/SKILL.md` | Estilo, flujo de trabajo y reglas de entrega |
-| `scripts/capturar.py` | Capturas de escritorio y móvil con Playwright, más un informe de la web |
-| `scripts/musica.py` | Música original sincronizada con los cortes (NumPy), sin canciones de terceros |
-| `scripts/revisar.py` | Hoja de contactos y datos técnicos del video (duración, pistas, volumen) |
-| `assets/plantilla-remotion/` | Proyecto Remotion que se llena con un guion JSON |
-| `references/` | Herramientas y versiones, cómo levantar un repositorio, problemas ya resueltos |
+| `skills/video-showcase/SKILL.md` | Style, workflow and delivery rules |
+| `scripts/capture.py` | Desktop and mobile screenshots with Playwright, plus a report on the site |
+| `scripts/music.py` | Original music synced to the cuts (NumPy), no third-party songs |
+| `scripts/review.py` | Contact sheet and technical data of the video (duration, streams, volume) |
+| `assets/remotion-template/` | Remotion project filled in from a JSON script |
+| `references/` | Tools and versions, how to run a repository, solved problems |
 
-## Requisitos
+## Requirements
 
-Node.js, Python 3, Microsoft Edge o Chrome, y `pip install playwright numpy imageio-ffmpeg`. Versiones usadas en [herramientas.md](skills/video-showcase/references/herramientas.md). Hecha y probada en Windows 11; no se ha probado en macOS ni en Linux.
+Node.js, Python 3, Microsoft Edge or Chrome, and `pip install playwright numpy imageio-ffmpeg`. Versions used are in [tools.md](skills/video-showcase/references/tools.md). Built and tested on Windows 11; not tested on macOS or Linux.
 
-## Licencias
+## Licenses
 
-Esta skill es MIT. [Remotion](https://remotion.dev/license) tiene su propia licencia: es gratuita para personas y equipos pequeños, y las organizaciones más grandes necesitan una licencia de empresa.
+This skill is MIT. [Remotion](https://remotion.dev/license) has its own license: it is free for individuals and small teams, and larger organizations need a company license.

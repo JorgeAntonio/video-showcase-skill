@@ -1,0 +1,23 @@
+{
+  "folder": "demo",
+  "music": "music.wav",
+  "fps": 30,
+  "brand": {
+    "name": "Project name",
+    "url": "my-project.vercel.app",
+    "bg": "#0d6e78",
+    "bg2": "#06343b",
+    "text": "#ffffff",
+    "accent": "#ffa24a",
+    "accent2": "#7cf0c0",
+    "accentInk": "#1a1a1a"
+  },
+  "intro": {"duration": 75, "label": "PROJECT", "title": "Project name", "text": "One sentence that says what it is for"},
+  "scenes": [
+    {"duration": 150, "type": "window", "label": "01 · HOME", "title": "What you see first", "text": "What the page offers.", "shots": ["home.png", "s0.png"]},
+    {"duration": 150, "type": "window", "label": "02 · KEY FEATURE", "title": "What makes it special", "chips": ["Filter", "Search"], "shots": ["s1.png"], "zoom": {"to": 1.35, "x": 960, "y": 500}, "cursor": [[20, 1700, 950], [60, 960, 520]], "clicks": [64]},
+    {"duration": 105, "type": "mosaic", "title": "Everything in one place", "shots": ["s0.png", "s1.png", "s2.png", "s3.png"]},
+    {"duration": 90, "type": "phones", "label": "03 · ON YOUR PHONE", "title": "Also on mobile", "shots": ["m_home.png", "m_mid.png"]}
+  ],
+  "outro": {"duration": 75, "title": "Project name", "text": "Try it today"}
+}
